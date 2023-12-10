@@ -3,7 +3,7 @@
 import uvicorn
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
-
+from app.api.v1.router import v1_router
 from app.api import health
 from app.core.config import settings
 
@@ -14,7 +14,6 @@ app = FastAPI(
     openapi_url=f'{settings.OPENAPI_URL}'
 )
 
-# Set all CORS enabled origins
 if settings.BACKEND_CORS_ORIGINS:
     app.add_middleware(
         CORSMiddleware,
@@ -27,7 +26,5 @@ if settings.BACKEND_CORS_ORIGINS:
 app.include_router(health.router, tags=['health'])
 app.include_router(v1_router, prefix=settings.API_PREFIX)
 
-
-
 if __name__ == '__main__':
-    uvicorn.run('main:app', host='0.0.0.0', port=settings.API_PORT, reload=False)  # pragma: no cover
+    uvicorn.run('main:app', host='0.0.0.0', port=settings.API_PORT, reload=True)  # pragma: no cover

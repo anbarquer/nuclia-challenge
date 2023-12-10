@@ -2,15 +2,15 @@
 
 import os
 from ast import literal_eval
-from typing import Union, Optional
-from pydantic import BaseModel, AnyHttpUrl
+from typing import Union
+
+from pydantic import BaseModel, AnyHttpUrl, field_validator
 from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
     # Base
-    MIGRATE_USERS: bool = os.environ.get('MIGRATE_USERS', 'True')
-    PROJECT_NAME: str = os.environ.get('PROJECT_NAME', 'nuclia-challenge')
+    PROJECT_NAME: str = os.environ.get('PROJECT_NAME', 'nuclia-code-testing')
     API_PREFIX: str = os.environ.get('API_PREFIX', '/api/v1')
     API_PORT: int = int(os.environ.get('API_PORT', '5000'))
     OPENAPI_URL: str = os.environ.get('OPENAPI_URL', '/openapi.json')
@@ -26,8 +26,8 @@ class Settings(BaseSettings):
         'REDIS_PORT',
         '6379'
     )
-    BACKEND_DB: str = os.environ.get('BACKEND_DB', '11')
-    BROKER_DB: str = os.environ.get('BROKER_DB', '11')
+    BACKEND_DB: str = os.environ.get('BACKEND_DB', '1')
+    BROKER_DB: str = os.environ.get('BROKER_DB', '1')
     BROKER_URL: str = os.environ.get(
         'BROKER_URL',
         'redis://{host}/{database}'
@@ -36,8 +36,23 @@ class Settings(BaseSettings):
     MAX_RETRIES: int = int(os.environ.get('MAX_RETRIES', '5'))
     TASKS: list[str] = literal_eval(os.environ.get(
         'TASKS',
-        '["app.task.account.task_change_account_state", "app.task.account.task_change_account_username"]'
+        '[]'
     ))
+
+    @field_validator(
+        'BACKEND_CORS_ORIGINS',
+        'TASKS',
+        mode='before',
+    )
+    def assemble_string_from_list(
+            cls,
+            v: Union[str, list[str]],
+    ) -> Union[list[str], str]:  # noqa
+        if isinstance(v, str) and not v.startswith('['):
+            return [i.strip() for i in v.split(',')]
+        elif isinstance(v, (list, str)):
+            return v
+        raise ValueError(v)
 
 
 settings = Settings()
@@ -49,40 +64,26 @@ class LogConfig(BaseModel):
     LOG_LEVEL: str = os.environ.get('LOG_LEVEL', 'DEBUG')
 
     # Logging config
-    version = 1
-    disable_existing_loggers = False
-    formatters = {
+    version: int = 1
+    disable_existing_loggers: bool = False
+    formatters: dict = {
         'default': {
             '()': 'uvicorn.logging.DefaultFormatter',
             'fmt': LOG_FORMAT,
             'datefmt': '%Y-%m-%d %H:%M:%S',
         },
     }
-    handlers = {
+    handlers: dict = {
         'default': {
             'formatter': 'default',
             'class': 'logging.StreamHandler',
             'stream': 'ext://sys.stderr',
         },
-        'logfile': {
-            'formatter': 'default',
-            'class': 'logging.FileHandler',
-            'filename': f'../{LOGGER_NAME}.log',
-            'mode': 'a+',
-            'delay': True,
-        },
     }
-    loggers = {
+    loggers: dict = {
         settings.PROJECT_NAME: {
             'handlers': [
                 'default',
-            ],
-            'level': LOG_LEVEL
-        },
-        'cli': {
-            'handlers': [
-                'default',
-                'logfile'
             ],
             'level': LOG_LEVEL
         },

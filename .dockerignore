@@ -17,4 +17,4 @@ coverage.xml
 .git
 pyenv.cfg
 pylint
-codeship.aes
+.idea
