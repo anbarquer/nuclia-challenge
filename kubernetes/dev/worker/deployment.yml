@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nuclia-code-testing-worker-deployment
+  namespace: devcore
+spec:
+  selector:
+    matchLabels:
+      app: nuclia-code-testing
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: nuclia-code-testing
+    spec:
+      containers:
+        - name: nuclia-code-testing
+          image: "nuclia-code-testing:dev"
+          command: [ "celery" ]
+          args: [ "-A", "app.core.extension:queue", "worker", "--loglevel", "DEBUG" ]
+          imagePullPolicy: Always
+          env:
+            - name: LOG_LEVEL
+              value: "DEBUG"
+            - name: PROJECT_NAME
+              value: "nuclia-code-testing-api"
+            - name: API_PREFIX
+              value: "/api/v1"
+            - name: API_PORT
+              value: "5000"
+            - name: OPENAPI_URL
+              value: "/openapi.json"
+            - name: BACKEND_CORS_ORIGINS
+              value: '["*"]'
+          envFrom:
+            - secretRef:
+                name: nuclia-code-testing-secret
+            - configMapRef:
+                name: nuclia-code-testing-config
+

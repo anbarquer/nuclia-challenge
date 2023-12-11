@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nuclia-code-testing-api-deployment
+  namespace: prod
+spec:
+  selector:
+    matchLabels:
+      app: nuclia-code-testing-api
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: nuclia-code-testing-api
+    spec:
+      containers:
+        - name: nuclia-code-testing-api
+          image: "nuclia-code-testing:0.0.0"
+          command: [ "uvicorn" ]
+          args: [ "app.main:app", "--log-level", "info", "--port", "5000", "--host", "0.0.0.0", "--workers", "1" ]
+          ports:
+            - name: http
+              containerPort: 5000
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: PROJECT_NAME
+              value: "nuclia-code-testing-api"
+            - name: API_PREFIX
+              value: "/api/v1"
+            - name: API_PORT
+              value: "5000"
+            - name: OPENAPI_URL
+              value: ""
+            - name: BACKEND_CORS_ORIGINS
+              value: '["*"]'
+            - name: REDIS_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: redis-host
+            - name: REDIS_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: redis-port
+            - name: BACKEND_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: redis-backend-db
+            - name: BROKER_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: redis-broker-db
+            - name: NUCLIADB_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: common-config
+                  key: nucliadb-host
+          envFrom:
+            - secretRef:
+                name: nuclia-code-testing-api-secret
+            - configMapRef:
+                name: nuclia-code-testing-api-config

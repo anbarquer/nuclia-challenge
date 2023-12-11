@@ -1,4 +1,4 @@
-.PHONY: clean clean-test clean-pyc clean-build help lint coverage requirements requirements-dev docker-build docker-run run
+.PHONY: clean clean-test clean-pyc clean-build help lint coverage requirements requirements-dev docker-build docker-run run load-challenge-data
 .DEFAULT_GOAL := help
 
 define BROWSER_PYSCRIPT
@@ -66,7 +66,7 @@ test:  ## Run tests with pytest
 requirements:  ## Install requirements (main only)
 	@$(PYTHON) -m poetry install --no-root --only main
 
-requirements-dev:  ## Install requirements
+requirements-dev:  ## Install all requirements
 	@$(PYTHON) -m poetry install --no-root
 
 docker-build: ## Build Docker image for the API service
@@ -78,5 +78,8 @@ docker-run: ## Run Docker image for the API service
 run: ## Run complete service stack from docker-compose
 	@$(DOCKER_COMPOSE) -f docker-compose/docker-compose.yml up --build -d
 
-stop: ## Stop complete local stack
+stop: ## Stop complete local stack from docker-compose
 	@$(DOCKER_COMPOSE) -f docker-compose/docker-compose.yml down
+
+load-challenge-data: ## Load sample challenge data
+	@$(PYTHON) manage.py data load-challenge-data --size 50

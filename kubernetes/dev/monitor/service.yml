@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name:  nuclia-code-testing-monitor-service
+  namespace: dev
+spec:
+  selector:
+    app: nuclia-code-testing-monitor
+  type: NodePort
+  ports:
+    - protocol: TCP
+      port: 5555
+      targetPort: 5555

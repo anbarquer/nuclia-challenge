@@ -2,7 +2,7 @@ version: "3.1"
 
 services:
   redis:
-    image: redis:7.2.3-alpine3.19
+    image: redis:7.0-alpine
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -18,6 +18,12 @@ services:
       - "5000"
     ports:
       - "5000:5000"
+    depends_on:
+      - redis
+      - nucliadb
+    links:
+      - redis:redis
+      - nucliadb:nucliadb
     entrypoint: [ "python3", "-m", "uvicorn", "app.main:app", "--log-level", "debug", "--port", "5000", "--host", "0.0.0.0", "--workers", "1" ]
 
   worker:
@@ -31,6 +37,7 @@ services:
       - redis
     environment:
       - REDIS_HOST=redis
+      - NUCLIADB_ENCODER_NEEDED=True
     entrypoint: [ "python3", "-m", "celery", "-A", "app.core.extension:queue", "worker" ]
 
   monitor:
@@ -53,7 +60,6 @@ services:
 
   nucliadb:
     image: "nuclia/nucliadb:latest"
-    env_file: ../.nua-key
     volumes:
       - nucliadb-standalone:/data
     ports:

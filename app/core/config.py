@@ -2,10 +2,9 @@
 
 import os
 from ast import literal_eval
-from typing import Union
+from typing import Union, Optional
 
-from pydantic import BaseModel, AnyHttpUrl, field_validator
-from pydantic_settings import BaseSettings
+from pydantic import BaseSettings, AnyHttpUrl, validator, BaseModel
 
 
 class Settings(BaseSettings):
@@ -39,10 +38,22 @@ class Settings(BaseSettings):
         '[]'
     ))
 
-    @field_validator(
+    # NucliaDB
+    NUCLIADB_BASE_URL: AnyHttpUrl = os.environ.get('NUCLIADB_BASE_URL', 'http://nucliadb:8080')
+    NUCLIADB_KB_DEFAULT_NAME: str = os.environ.get('NUCLIADB_KB_DEFAULT_NAME', 'nuclia-code-testing-kb')
+    NUCLIADB_CHALLENGE_DATASET: str = os.environ.get('NUCLIADB_CHALLENGE_DATASET', 'ag_news')
+    NUCLIADB_SENTENCE_TRANSFORMER_MODEL: str = os.environ.get(
+        'NUCLIADB_SENTENCE_TRANSFORMER_MODEL',
+        'all-MiniLM-L6-v2'
+    )
+    NUCLIADB_ENV: str = os.environ.get('NUCLIADB_ENV', 'OSS')
+    NUCLIADB_DATA_SEED: int = int(os.environ.get('NUCLIADB_DATA_SEED', '42'))
+    NUCLIADB_ENCODER_NEEDED: bool = os.environ.get('NUCLIADB_ENCODER_NEEDED', 'False')
+
+    @validator(
         'BACKEND_CORS_ORIGINS',
         'TASKS',
-        mode='before',
+        pre=True,
     )
     def assemble_string_from_list(
             cls,
@@ -53,6 +64,23 @@ class Settings(BaseSettings):
         elif isinstance(v, (list, str)):
             return v
         raise ValueError(v)
+
+    @validator(
+        'NUCLIADB_ENCODER_NEEDED',
+        pre=True
+    )
+    def yaml_type_conversion(
+            cls,
+            v: Optional[str],
+    ) -> bool:
+        if v is None:
+            return False
+        elif isinstance(v, str):
+            return True if v == 'True' else False
+        raise ValueError(v)
+
+    class Config:
+        case_sensitive = True
 
 
 settings = Settings()
@@ -79,11 +107,25 @@ class LogConfig(BaseModel):
             'class': 'logging.StreamHandler',
             'stream': 'ext://sys.stderr',
         },
+        'logfile': {
+            'formatter': 'default',
+            'class': 'logging.FileHandler',
+            'filename': 'command_logs.log',
+            'mode': 'a+',
+            'delay': True,
+        },
     }
     loggers: dict = {
         settings.PROJECT_NAME: {
             'handlers': [
+                'default'
+            ],
+            'level': LOG_LEVEL
+        },
+        'cli': {
+            'handlers': [
                 'default',
+                'logfile'
             ],
             'level': LOG_LEVEL
         },

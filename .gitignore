@@ -365,7 +365,8 @@ dmypy.json
 !.vscode/extensions.json
 *.code-workspace
 
-codeship.aes
+.nua-key
+command_logs.log
 
 
 # End of https://www.toptal.com/developers/gitignore/api/python,pycharm,pycharm+all,pycharm+iml,vscode

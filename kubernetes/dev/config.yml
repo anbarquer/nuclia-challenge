@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nuclia-code-testing-config
+  namespace: dev
+data:
+  REDIS_HOST: ""
+  REDIS_PORT: "6379"
+  BACKEND_DB: "1"
+  BROKER_DB: "1"
+  NUCLIADB_BASE_URL: ""
+  NUCLIADB_KB_DEFAULT_NAME: "nuclia-code-testing-kb"
+  MAX_RETRIES: "5"
+  TASKS: '["app.task.account.task_change_account_state", "app.task.account.task_change_account_username"]'
+  NUCLIADB_CHALLENGE_DATASET: "ag_news"
+  NUCLIADB_ENV: "OSS"
+  NUCLIADB_SENTENCE_TRANSFORMER_MODEL: "all-MiniLM-L6-v2"

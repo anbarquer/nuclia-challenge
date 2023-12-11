@@ -3,10 +3,10 @@
 import uvicorn
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
-from app.api.v1.router import v1_router
-from app.api import health
-from app.core.config import settings
 
+from app.api import health
+from app.api.v1.router import v1_router
+from app.core.config import settings
 
 app = FastAPI(
     version='0.0.0',

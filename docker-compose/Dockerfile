@@ -19,8 +19,6 @@ COPY poetry.lock pyproject.toml $APP_HOME
 
 RUN python3 -m pip install --upgrade pip && \
     python3 -m pip install poetry && \
-    poetry config virtualenvs.create false && \
-    poetry install --only main && \
     poetry export --without-hashes --only main --format=requirements.txt > requirements.txt
 
 FROM python:3.11-slim
