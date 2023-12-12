@@ -236,6 +236,8 @@ Or if it's your first time running this project the output will be like this
 
 ## Challenge
 
+You can check the proposal answers in the [PROPOSAL](PROPOSAL.md) file and see the challenge description in [CHALLENGE](CHALLENGE.md)
+
 ### Set up local environment
 
 Once you have installed all the prerequisites, in order to set up the challenge you can do the following:
