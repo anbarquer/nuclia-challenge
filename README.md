@@ -1,5 +1,18 @@
 # Nuclia code testing
 
+## Contents
+
+* [Prerequisites](#Prerequisites)
+* [Deployment](#Deployment)
+* [Local development](#Local development)
+* [Challenge](#Challenge)
+* [CLI commands](#CLI commands)
+* [Swagger UI](#Swagger UI)
+* [Code style](#Code style)
+* [License](#License)
+* [Versioning](#Versioning)
+* [Acknowledgments](#Acknowledgments)
+
 ## Prerequisites
 
 ### Python
@@ -303,7 +316,7 @@ Then you can access the API docs in ``http://0.0.0.0:5000/docs`` and test the en
     }'
 ```
 
-* Access to ``http://0.0.0.0:5555`. In the tasks tab you'll see something like this:
+* Access to ``http://0.0.0.0:5555``. In the tasks tab you'll see something like this:
 
 |                  Name                  |                 UUID                 |  State  |            args             | kwargs | Result |       Received          |        Started          | Runtime   |      Worker         |
 |:--------------------------------------:|:------------------------------------:|:-------:|:---------------------------:|:------:|:------:|:-----------------------:|:-----------------------:|:---------:|:-------------------:|
@@ -336,7 +349,7 @@ Then you can access the API docs in ``http://0.0.0.0:5000/docs`` and test the en
     }'
 ```
 
-* Access to ``http://0.0.0.0:5555`. In the tasks tab you'll see something like this:
+* Access to ``http://0.0.0.0:5555``. In the tasks tab you'll see something like this:
 
 
 |                  Name                  |                 UUID                 |  State  |                  args                                | kwargs | Result |       Received          |        Started          | Runtime   |      Worker         |
@@ -367,7 +380,7 @@ This command uses the ``datasets`` library to download and load one sample from 
     python3 manage.py data load-challenge-data --size 250
 ```
 
-**IMPORTANT**: The data load is being done in 5 document batches with a 10 sec sleep between them. I know, this probably is not the best thing to do this kind of thing but for the sake of convenience and time this command loads the data like this and I didn't find any other way to do so.
+**IMPORTANT**: The data load is being done using 5 document batches with a 10 sec sleep between them. I know, this probably is not the best thing to do this kind of thing but for the sake of convenience and time this command loads the data like this and I didn't find any other way to do so.
 
 ## Swagger UI
 
