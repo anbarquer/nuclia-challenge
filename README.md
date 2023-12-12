@@ -187,7 +187,7 @@ If everything goes well then you can create a virtualenv in your root project fo
 Activate it and install the required dependencies:
 
 ```
-  . venv/bin/activate
+  . env/bin/activate
   python3 -m pip install --upgrade pip poetry
   python3 -m poetry install
 ```
