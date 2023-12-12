@@ -7,6 +7,7 @@
 * [Local development](#Local-development)
 * [Challenge](#Challenge)
 * [CLI commands](#CLI-commands)
+* [Caveats](#caveats)
 * [Swagger UI](#Swagger-UI)
 * [Code style](#Code-style)
 * [License](#License)
@@ -382,6 +383,12 @@ This command uses the ``datasets`` library to download and load one sample from 
 
 **IMPORTANT**: The data load is being done using 5 document batches with a 10 sec sleep between them. I know, this probably is not the best thing to do this kind of thing but for the sake of convenience and time this command loads the data like this and I didn't find any other way to do so.
 
+## Caveats
+
+* This project only manages plain text data but the database can handle other data types like links, csv files, markdown, html...
+* The resource upload endpoint only can upload one text at a time. Handling payloads with lists or providing a bulk load interface can be a good improvement
+* The API and the SDK can handle knowledge boxes management but this challenges creates a default one named ``nuclia-code-testing-kb``. Adding knowledge boxes management capabilities to this service can be a good feature
+
 ## Swagger UI
 
 If you've successfully built and run the project you can check the API docs
@@ -417,3 +424,4 @@ We use [SemVer](http://semver.org/) for versioning. The project is configured wi
 * [NucliaDB demos](https://github.com/nuclia/demos)
 * [Sentence transformers models](https://www.sbert.net/docs/pretrained_models.html)
 * [Sentence transformers issues in Celery](https://github.com/celery/celery/issues/4113)
+* [Sentence transformers pretrained models reference](https://www.sbert.net/docs/pretrained_models.html)

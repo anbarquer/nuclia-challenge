@@ -23,7 +23,7 @@ def extract_dataset_info(
     for idx, row in enumerate(sample):
         if idx % 5 == 0 and idx != 0:
             # For some reason the database throws a timeout error if we sent a lot of documents so we're
-            # waiting every 5 items to avoid this
+            # waiting every 5 items to avoid that
             logger.info(
                 'There are %s items already sent into the processing queue. Please wait...'
                 % idx)

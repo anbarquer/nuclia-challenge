@@ -17,7 +17,7 @@ spec:
         - name: nuclia-code-testing
           image: "nuclia-code-testing:0.0.0"
           command: [ "celery" ]
-          args: [ "-A", "app.core.extension:queue", "worker", "--loglevel", "INFO" ]
+          args: [ "-A", "app.core.extension:queue", "worker", "--loglevel", "INFO", "--pool", "solo"]
           imagePullPolicy: IfNotPresent
           env:
             - name: LOG_LEVEL

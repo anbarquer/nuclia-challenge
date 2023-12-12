@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+import asyncio
+
 from nucliadb_models.resource import Resource, ResourceList
 
 from app.core.config import settings
@@ -30,7 +32,11 @@ class ResourceSDKRepo(ResourceRepo):
             # 1 validation error for Resource\nid\n  field required (type=value_error.missing)",
             # resources_list: ResourceList = await nuclia_client.async_list_resources()
 
-            resources_list: ResourceList = nuclia_client.list_resources(page=page)
+            # we'll use a workaround with the blocking version
+            # https://stackoverflow.com/questions/66294024/how-to-call-synchronous-functions-from-async-functions-in-safe-manner
+            loop = asyncio.get_event_loop()
+            get_resources_task = loop.run_in_executor(None, nuclia_client.list_resources, page)
+            resources_list: ResourceList = await get_resources_task
 
             # https://stackoverflow.com/questions/55762673/how-to-parse-list-of-models-with-pydantic
             # In this thread it being said that this is a more clean and performant way to serialize objects
