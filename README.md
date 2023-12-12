@@ -263,7 +263,7 @@ INFO:    cli:2023-12-11 21:42:28:load.py:57:Knowledge box created and loaded wit
 INFO:    cli:2023-12-11 21:42:28:__init__.py:23:DONE. Elapsed: 0:01:45.228829
 ```
 
-Then you can access the API docs in ``http://0.0.0.0:5000/docs`` and test the endpoints. For the updating or creating new documents in the knowledge box a celery worker is being used, but we've added a flower monitor to see what is happening so that you can see the monitor accessing to ``http://0.0.0.0:5555``
+Then you can access the API docs in ``http://0.0.0.0:5000/docs`` and test the endpoints. For the updating or creating new documents in the knowledge box a celery worker is being used, but there is a flower monitor to see what is happening so that you can see the monitor in ``http://0.0.0.0:5555``
 
 ### E2E tests
 
