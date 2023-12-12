@@ -38,7 +38,7 @@ services:
     environment:
       - REDIS_HOST=redis
       - NUCLIADB_ENCODER_NEEDED=True
-    entrypoint: [ "python3", "-m", "celery", "-A", "app.core.extension:queue", "worker" ]
+    entrypoint: [ "python3", "-m", "celery", "-A", "app.core.extension:queue", "worker", "--pool", "solo"]
 
   monitor:
     restart: unless-stopped
@@ -60,6 +60,7 @@ services:
 
   nucliadb:
     image: "nuclia/nucliadb:latest"
+    env_file: ../.nua-key
     volumes:
       - nucliadb-standalone:/data
     ports:

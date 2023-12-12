@@ -22,6 +22,13 @@ spec:
             - name: http
               containerPort: 5000
           imagePullPolicy: Always
+          resources:
+            limits:
+              cpu: "120m"
+              memory: "250Mi"
+            requests:
+              cpu: "70m"
+              memory: "50Mi"
           env:
             - name: LOG_LEVEL
               value: "DEBUG"
@@ -35,6 +42,8 @@ spec:
               value: "/openapi.json"
             - name: BACKEND_CORS_ORIGINS
               value: '["*"]'
+            - name: NUCLIADB_ENCODER_NEEDED
+              value: "False"
           envFrom:
             - secretRef:
                 name: nuclia-code-testing-secret

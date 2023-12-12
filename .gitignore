@@ -367,6 +367,6 @@ dmypy.json
 
 .nua-key
 command_logs.log
-
+docker-compose.dev.yml
 
 # End of https://www.toptal.com/developers/gitignore/api/python,pycharm,pycharm+all,pycharm+iml,vscode

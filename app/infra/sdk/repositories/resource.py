@@ -2,17 +2,19 @@
 
 from nucliadb_models.resource import Resource, ResourceList
 
+from app.core.config import settings
+from app.core.extension import encoder
 from app.domain.entities.resource import ResourceResponse, ResourceResponseList
-from app.domain.repositories.resource import ResourceRepo
-from app.infra.sdk.nucliadb import nuclia_kb_ctx, nuclia_client_ctx
+from app.domain.repositories.resource import ResourceRepo, TaskResourceRepo
+from app.infra.sdk.nucliadb import async_nuclia_kb_ctx, async_nuclia_client_ctx, nuclia_kb_ctx
 
 
 class ResourceSDKRepo(ResourceRepo):
     async def get_by_id(
-            self,
-            resource_id: str,
+        self,
+        resource_id: str,
     ) -> ResourceResponse | dict:
-        async with nuclia_kb_ctx() as nuclia_kb:
+        async with async_nuclia_kb_ctx() as nuclia_kb:
             resource: Resource | None = await nuclia_kb.async_get(
                 key=resource_id,
             )
@@ -20,10 +22,10 @@ class ResourceSDKRepo(ResourceRepo):
             return ResourceResponse(**resource.dict()) if resource is not None else {}
 
     async def get_all(
-            self,
-            page: int,
+        self,
+        page: int,
     ) -> ResourceResponseList | list:
-        async with nuclia_client_ctx() as nuclia_client:
+        async with async_nuclia_client_ctx() as nuclia_client:
             # The async method always raises a validation error for some reason and does not have pagination
             # 1 validation error for Resource\nid\n  field required (type=value_error.missing)",
             # resources_list: ResourceList = await nuclia_client.async_list_resources()
@@ -38,10 +40,38 @@ class ResourceSDKRepo(ResourceRepo):
             )
 
     async def delete(
-            self,
-            resource_id: str,
+        self,
+        resource_id: str,
     ) -> None:
-        async with nuclia_client_ctx() as nuclia_client:
+        async with async_nuclia_client_ctx() as nuclia_client:
             await nuclia_client.async_del_resource(
                 id=resource_id,
+            )
+
+
+class TaskResourceSDKRepo(TaskResourceRepo):
+
+    def create(
+        self,
+        text: str,
+    ) -> None:
+        with nuclia_kb_ctx() as nuclia_kb:
+            nuclia_kb.upload(
+                text=text,
+                vectors={
+                    settings.NUCLIADB_SENTENCE_TRANSFORMER_MODEL: encoder.encode([text])[0]
+                }
+            )
+
+    def update(
+        self,
+        resource_id: str,
+        text: str,
+    ) -> None:
+        with nuclia_kb_ctx() as nuclia_kb:
+            nuclia_kb.update_resource(
+                resource=nuclia_kb.get(
+                    key=resource_id,
+                ),
+                text=text,
             )

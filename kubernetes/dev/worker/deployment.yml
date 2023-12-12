@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nuclia-code-testing-worker-deployment
-  namespace: devcore
+  namespace: dev
 spec:
   selector:
     matchLabels:
@@ -32,6 +32,8 @@ spec:
               value: "/openapi.json"
             - name: BACKEND_CORS_ORIGINS
               value: '["*"]'
+            - name: NUCLIADB_ENCODER_NEEDED
+              value: "True"
           envFrom:
             - secretRef:
                 name: nuclia-code-testing-secret

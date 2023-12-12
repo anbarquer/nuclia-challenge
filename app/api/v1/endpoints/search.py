@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Body
 
 from app.domain.entities.resource import ResourceResponseList
 from app.domain.entities.search import SearchRequest
@@ -15,12 +15,12 @@ router = APIRouter()
     response_model=ResourceResponseList,
 )
 async def perform_search(
-        question: SearchRequest,
-        use_case=Depends(
-            lambda: SearchUseCase(
-                repo=SearchSDKRepo(),
-            )
+    question: SearchRequest = Body(...),
+    use_case=Depends(
+        lambda: SearchUseCase(
+            repo=SearchSDKRepo(),
         )
+    )
 ) -> ResourceResponseList:
     return await use_case.search(
         query=question.query,

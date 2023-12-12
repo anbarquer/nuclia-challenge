@@ -8,7 +8,7 @@ from sentence_transformers import SentenceTransformer
 
 from app.core.commands import run_async, logger, measure
 from app.core.config import settings
-from app.infra.sdk.nucliadb import nuclia_kb_ctx
+from app.infra.sdk.nucliadb import async_nuclia_kb_ctx
 
 app = typer.Typer()
 
@@ -41,8 +41,9 @@ async def load_challenge_data(
 
     logger.info('Loading a %s row sample from %s dataset... ' % (size, settings.NUCLIADB_CHALLENGE_DATASET))
     encoder = SentenceTransformer(settings.NUCLIADB_SENTENCE_TRANSFORMER_MODEL)
+    settings.NUCLIADB_BASE_URL = 'http://0.0.0.0:8080'  # Workaround. Use localhost base url instead of compose dns
 
-    async with nuclia_kb_ctx() as nuclia_kb:
+    async with async_nuclia_kb_ctx() as nuclia_kb:
         for text, label in extract_dataset_info(
             sample_size=size
         ):

@@ -5,7 +5,7 @@ from nucliadb_sdk.client import FindRequest
 
 from app.domain.entities.resource import ResourceResponse, ResourceResponseList
 from app.domain.repositories.search import SearchRepo
-from app.infra.sdk.nucliadb import nuclia_client_ctx
+from app.infra.sdk.nucliadb import async_nuclia_client_ctx
 
 
 class SearchSDKRepo(SearchRepo):
@@ -13,7 +13,7 @@ class SearchSDKRepo(SearchRepo):
             self,
             query: str,
     ) -> ResourceResponseList:
-        async with nuclia_client_ctx() as nuclia_client:
+        async with async_nuclia_client_ctx() as nuclia_client:
             resources_list: KnowledgeboxSearchResults = await nuclia_client.async_search(
                 FindRequest(query=query)
             )

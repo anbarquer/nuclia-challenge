@@ -3299,4 +3299,4 @@ multidict = ">=4.0"
 [metadata]
 lock-version = "2.0"
 python-versions = "^3.11"
-content-hash = "2dda039efc65277b080cb74af5894ce8e1f95d67be6355dc89986e21e2b5205f"
+content-hash = "8f1bae9d14899cfdff5ce6a56c23ba0435383875706dda39fd8e0b617e07d217"

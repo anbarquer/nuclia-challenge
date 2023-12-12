@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     MAX_RETRIES: int = int(os.environ.get('MAX_RETRIES', '5'))
     TASKS: list[str] = literal_eval(os.environ.get(
         'TASKS',
-        '[]'
+        '["app.task.resource.task_create_resource", "app.task.resource.task_update_resource"]'
     ))
 
     # NucliaDB

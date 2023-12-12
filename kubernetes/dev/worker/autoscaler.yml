@@ -1,0 +1,20 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: nuclia-code-testing-worker-scaledobject
+  namespace: dev
+spec:
+  scaleTargetRef:
+    kind: Deployment
+    name: nuclia-code-testing-worker-deployment
+  pollingInterval: 15
+  cooldownPeriod: 200
+  maxReplicaCount: 10
+  triggers:
+    - type: redis
+      metadata:
+        addressFromEnv: REDIS_HOST
+        passwordFromEnv: REDIS_PASSWORD
+        enableTLS: "true"
+        listName: celery
+        listLength: "10"

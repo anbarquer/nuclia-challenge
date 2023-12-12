@@ -32,6 +32,8 @@ spec:
               value: ""
             - name: BACKEND_CORS_ORIGINS
               value: '["*"]'
+            - name: NUCLIADB_ENCODER_NEEDED
+              value: "True"
           envFrom:
             - secretRef:
                 name: nuclia-code-testing-secret

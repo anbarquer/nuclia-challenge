@@ -22,6 +22,10 @@ spec:
             - name: http
               containerPort: 5000
           imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "70m"
+              memory: "50Mi"
           env:
             - name: LOG_LEVEL
               value: "INFO"

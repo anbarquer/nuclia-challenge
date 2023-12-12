@@ -11,7 +11,7 @@ data:
   NUCLIADB_BASE_URL: ""
   NUCLIADB_KB_DEFAULT_NAME: "nuclia-code-testing-kb"
   MAX_RETRIES: "5"
-  TASKS: '["app.task.account.task_change_account_state", "app.task.account.task_change_account_username"]'
+  TASKS: '["app.task.resource.task_create_resource", "app.task.resource.task_update_resource"]'
   NUCLIADB_CHALLENGE_DATASET: "ag_news"
   NUCLIADB_ENV: "OSS"
   NUCLIADB_SENTENCE_TRANSFORMER_MODEL: "all-MiniLM-L6-v2"

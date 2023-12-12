@@ -51,30 +51,33 @@ with [this guide](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/)
 ```
 kubernetes/
 ├── dev
-│     ├── api
-│     │     ├── deployment.yml
-│     │     └── service.yml
-│     ├── config.yml
-│     ├── monitor
-│     │     ├── deployment.yml
-│     │         └── service.yml
-│     ├── namespace.yml
-│     ├── secret.yml
-│     └── worker
-│         └── deployment.yml
+│   ├── api
+│   │   ├── autoscaler.yml
+│   │   ├── deployment.yml
+│   │   └── service.yml
+│   ├── config.yml
+│   ├── monitor
+│   │   ├── deployment.yml
+│   │   └── service.yml
+│   ├── namespace.yml
+│   ├── secret.yml
+│   └── worker
+│       ├── autoscaler.yml
+│       └── deployment.yml
 └── prod
     ├── api
-    │     ├── deployment.yml
-    │     └── service.yml
+    │   ├── autoscaler.yml
+    │   ├── deployment.yml
+    │   └── service.yml
     ├── config.yml
     ├── monitor
-    │     ├── deployment.yml
-    │     └── service.yml
+    │   ├── deployment.yml
+    │   └── service.yml
     ├── namespace.yml
     ├── secret.yml
     └── worker
+        ├── autoscaler.yml
         └── deployment.yml
-
 ```
 
 In order to deploy the new service version we're maintaining multiple folders with all the needed K8s files:
@@ -100,8 +103,10 @@ You can deploy this service following these steps one by one. The files are dupl
 - API:
   - Deployment: ``kubectl apply -f kubernetes/api/<env>/deployment.yml``
   - Service: ``kubectl apply -f kubernetes/api/<env>/service.yml``
+  - HPA: ``kubectl apply -f kubernetes/api/<env>/autoscaler.yml``
 - Worker:
   - Deployment: ``kubectl apply -f kubernetes/worker/<env>/deployment.yml``
+  - HPA: ``kubectl apply -f kubernetes/api/<env>/autoscaler.yml``
 - Monitor:
   - Deployment: ``kubectl apply -f kubernetes/worker/<env>/deployment.yml``
   - Service: ``kubectl apply -f kubernetes/api/<env>/service.yml``
@@ -112,7 +117,7 @@ You can deploy this service following these steps one by one. The files are dupl
 
 * ``env=<dev/prod>``
 
-**IMPORTANT**: If is the first time deploying this you need to create the common K8s objects first
+**IMPORTANT**: If is the first time deploying this you need to create the common K8s objects first and for the worker autoscaler uses a special scaledobject so that you must install [KEDA](https://keda.sh/) in your cluster
 
 You can apply all of them with this command but it can be error prone:
 
@@ -148,7 +153,7 @@ There is a ``Makefile`` with the following recipes that may help in your local d
 * requirements-dev               Install all requirements
 * docker-build                   Build Docker image for the API service
 * docker-run                     Run Docker image for the API service
-* run                            Run complete service stack from docker-compose
+* start                          Run complete service stack from docker-compose
 * stop                           Stop complete local stack from docker-compose
 * load-challenge-data            Load sample challenge data
 ```
@@ -177,7 +182,7 @@ Activate it and install the required dependencies:
 Then you can set up your local environment with some ``make`` recipes like this.
 
 ```
-  make run
+  make start
 ```
 
 Or use the docker-compose file directly:
@@ -189,7 +194,7 @@ Or use the docker-compose file directly:
 If everything goes as expected you'll see an output like this:
 
 ```
-/nuclia-code-testing$ make run
+/nuclia-code-testing$ make start
 [+] Building 1.8s (12/23)                                                                                                                                                                                       docker:default
  => [api internal] load .dockerignore                                                                                                                                                                                     0.0s
  => => transferring context: 228B                                                                                                                                                                                         0.0s
@@ -207,25 +212,22 @@ If everything goes as expected you'll see an output like this:
 Or if it's your first time running this project the output will be like this
 
 ```
-/nuclia-code-testing$ make run
+/nuclia-code-testing$ make start
 [+] Running 5/2
  ⠙ redis 8 layers [⠀⠀⠀⠀⠀⠀⠀⠀]      0B/0B      Pulling                                                                                                                                                                     32.2s
  ⠙ nucliadb 23 layers [⣿⣿⣶⣷⣿⣿⣿⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀] 256.4MB/278.3MB Pulling
 ```
 
-**IMPORTANT**: There are a lot of heavyweight dependencies to be installed (e.g: ``sentence_transformers``) so be patient if is the first time getting this thing up and running.
-
+**IMPORTANT**: There are a lot of heavyweight dependencies to be installed (e.g: ``sentence_transformers``) so be patient if it's the first time getting this thing up and running.
 
 ## Challenge
 
 ### Set up local environment
 
-Once you have your local environment up and running, in order to set up the challenge you can do the following:
+Once you have installed all the prerequisites, in order to set up the challenge you can do the following:
 
-* Start local stack: ``make run``
+* Deploy local stack: ``make start``
 * Load challenge data: ``make load-challenge-data``
-
-
 
 If everything goes as expected then you will see something like this:
 
@@ -244,6 +246,103 @@ INFO:    cli:2023-12-11 21:42:16:load.py:27:There are 45 items already sent into
 INFO:    cli:2023-12-11 21:42:28:load.py:57:Knowledge box created and loaded with sample data. UUID: a829645e-8b92-466f-832d-427a5b559c1c - slug: nuclia-code-testing-kb
 INFO:    cli:2023-12-11 21:42:28:__init__.py:23:DONE. Elapsed: 0:01:45.228829
 ```
+
+Then you can access the API docs in ``http://0.0.0.0:5000/docs`` and test the endpoints. For the updating or creating new documents in the knowledge box a celery worker is being used, but we've added a flower monitor to see what is happening so that you can see the monitor accessing to ``http://0.0.0.0:5555``
+
+### E2E tests
+
+* Get all the resources for the first page:
+
+```
+    curl -X 'GET' \
+      'http://0.0.0.0:5000/api/v1/resource/?page=0' \
+      -H 'accept: application/json'
+```
+
+* Get all the resources for a page that does not have data:
+
+```
+    curl -X 'GET' \
+      'http://0.0.0.0:5000/api/v1/resource/?page=1234' \
+      -H 'accept: application/json'
+```
+
+* Get the resource with id ``f7710729003d4ae1b7fa32ee80568cbb``:
+
+```
+    curl -X 'GET' \
+      'http://0.0.0.0:5000/api/v1/resource/f7710729003d4ae1b7fa32ee80568cbb/' \
+      -H 'accept: application/json'
+```
+
+* Delete the resource with id ``f7710729003d4ae1b7fa32ee80568cbb``
+
+```
+    curl -X 'DELETE' \
+      'http://0.0.0.0:5000/api/v1/resource/f7710729003d4ae1b7fa32ee80568cbb/' \
+      -H 'accept: */*'
+```
+
+* Get the resource with id ``f7710729003d4ae1b7fa32ee80568cbb`` again and check if is returning an empty object:
+
+```
+    curl -X 'GET' \
+      'http://0.0.0.0:5000/api/v1/resource/f7710729003d4ae1b7fa32ee80568cbb/' \
+      -H 'accept: application/json'
+```
+
+* Create a new resource:
+
+```
+    curl -X 'POST' \
+      'http://0.0.0.0:5000/api/v1/resource/' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{
+      "text": "This is a text example"
+    }'
+```
+
+* Access to ``http://0.0.0.0:5555`. In the tasks tab you'll see something like this:
+
+|                  Name                  |                 UUID                 |  State  |            args             | kwargs | Result |       Received          |        Started          | Runtime   |      Worker         |
+|:--------------------------------------:|:------------------------------------:|:-------:|:---------------------------:|:------:|:------:|:-----------------------:|:-----------------------:|:---------:|:-------------------:|
+| app.task.resource.task_create_resource | 378d91c2-8794-4a53-9650-2a3344a655c6 | Success | ('This is a text example',) |  {}    |  None  | 2023-12-12 12:21:36.337 | 2023-12-12 12:21:36.337 |   0.76    | celery@6cf5047dea94 |
+
+
+* Perform a text search:
+
+```
+    curl -X 'POST' \
+      'http://0.0.0.0:5000/api/v1/search/' \
+      -H 'accept: application/json' \
+      -H 'Content-Type: application/json' \
+      -d '{
+      "query": "Who was president of United States During WWII?"
+    }'
+```
+
+**IMPORTANT**: Keep in mind that if there is no data loaded that has information about US or the presidents this endpoint may not return anything or the answers won't have anything to do with the search.
+
+* Change the contents for the resource with id ``520a205070b9433f9bf452c9528652f7``:
+
+```
+    curl -X 'PATCH' \
+      'http://0.0.0.0:5000/api/v1/resource/520a205070b9433f9bf452c9528652f7/' \
+      -H 'accept: */*' \
+      -H 'Content-Type: application/json' \
+      -d '{
+      "text": "This is a text example"
+    }'
+```
+
+* Access to ``http://0.0.0.0:5555`. In the tasks tab you'll see something like this:
+
+
+|                  Name                  |                 UUID                 |  State  |                  args                                | kwargs | Result |       Received          |        Started          | Runtime   |      Worker         |
+|:--------------------------------------:|:------------------------------------:|:-------:|:----------------------------------------------------:|:------:|:------:|:-----------------------:|:-----------------------:|:---------:|:-------------------:|
+| app.task.resource.task_update_resource | 5474cbaf-5dfc-4d02-8474-6a08c8c94a2a | Success | ('520a205070b9433f9bf452c9528652f7', 'This is a text |  {}    |  None  | 2023-12-12 12:53:30.883 | 2023-12-12 12:53:30.884 |   0.46    | celery@6cf5047dea94 |
+| app.task.resource.task_create_resource | 378d91c2-8794-4a53-9650-2a3344a655c6 | Success |             ('This is a text example',)              |  {}    |  None  | 2023-12-12 12:21:36.337 | 2023-12-12 12:21:36.337 |   0.76    | celery@6cf5047dea94 |
 
 
 ## CLI commands
@@ -285,13 +384,6 @@ with [SwaggerUI](https://swagger.io/tools/swagger-ui/):
   If you think this does not apply to your code style standards then edit the ``setup.cfg``file in the main project
   folder and remove the "max-line-length" line.
 
-## Credits
-
-This package was highly inspired in **Cookiecutter** project template.
-
-* [Cookiecutter](https://github.com/audreyr/cookiecutter)
-* **Antonio Diego Barquero Cuadrado** - [Send mail](mailto:anbarquer@gmail.com)
-
 ## License
 
 This project is licensed under the MIT license - see the [LICENSE](LICENSE) file for details.
@@ -310,5 +402,5 @@ We use [SemVer](http://semver.org/) for versioning. The project is configured wi
 * [NucliaDB Python SDK docs](https://docs.nuclia.dev/docs/guides/nucliadb/python_nucliadb_sdk)
 * [NucliaDB API docs](https://docs.nuclia.dev/docs/api)
 * [NucliaDB demos](https://github.com/nuclia/demos)
-
-
+* [Sentence transformers models](https://www.sbert.net/docs/pretrained_models.html)
+* [Sentence transformers issues in Celery](https://github.com/celery/celery/issues/4113)
