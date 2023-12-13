@@ -200,43 +200,14 @@ python3 -m poetry install --no-root
 Then you can set up your local environment with some ``make`` recipes like this:
 
 ```bash
-make start
+make test
 ```
 
 Or use the docker-compose file directly:
 
 ```bash
-docker-compose -f docker-compose/docker-compose.yml up --build
+make coverage
 ```
-
-If everything goes as expected, you'll see an output like this:
-
-```plaintext
-/nuclia-code-testing$ make start
-[+] Building 1.8s (12/23)                                                                                                                                                                                       docker:default
- => [api internal] load .dockerignore                                                                                                                                                                                     0.0s
- => => transferring context: 228B                                                                                                                                                                                         0.0s
- => [api internal] load build definition from Dockerfile                                                                                                                                                                  0.0s
- => => transferring dockerfile: 1.48kB                                                                                                                                                                                    0.0s
- => [api internal] load metadata for docker.io/library/python:3.11-slim                                                                                                                                                   0.9s
- => [worker internal] load .dockerignore                                                                                                                                                                                  0.0s
- => => transferring context: 228B                                                                                                                                                                                         0.0s
- => [worker internal] load build definition from Dockerfile                                                                                                                                                               0.0s
- => => transferring dockerfile: 1.48kB                                                                                                                                                                                    0.0s
- => [worker internal] load build context
- ( ... )
-```
-
-Or, if it's your first time running this project, the output will be like this:
-
-```plaintext
-/nuclia-code-testing$ make start
-[+] Running 5/2
- ⠙ redis 8 layers [⠀⠀⠀⠀⠀⠀⠀⠀]      0B/0B      Pulling                                                                                                                                                                     32.2s
- ⠙ nucliadb 23 layers [⣿⣿⣶⣷⣿⣿⣿⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀] 256.4MB/278.3MB Pulling
-```
-
-**IMPORTANT**: There are a lot of heavyweight dependencies to be installed (e.g. `sentence_transformers`), so be patient if it's the first time getting this thing up and running.
 
 ## Challenge setup
 
@@ -248,6 +219,8 @@ Once you have installed all the prerequisites, to set up the challenge, you can 
 
 * Deploy local stack: ``make start``
 * Load challenge data: ``make load-challenge-data``
+
+**IMPORTANT**: There are a lot of heavyweight dependencies to be installed (e.g. `sentence_transformers`), so be patient if it's the first time getting this thing up and running.
 
 If everything goes as expected, you will see something like this:
 
