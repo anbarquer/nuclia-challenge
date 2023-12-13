@@ -311,6 +311,8 @@ curl -X 'GET' \
   -H 'accept: application/json'
 ```
 
+**IMPORTANT**: Keep in mind that if your local setup does not have that ID, the tests won't be executed as expected. So, feel free to change the resource identifier to a value that you can ensure you have in your local setup.
+
 * Create a new resource:
 
 ```bash
@@ -397,13 +399,13 @@ This command uses the ``datasets`` library to download and load one sample from 
 python3 manage.py data load-challenge-data --size 250
 ```
 
-**IMPORTANT**: Data loading is performed using 5 document batches with a 10-second sleep between them. While this may not be the best practice, it was done for convenience and time considerations. Apologies for any inconvenience.
+**IMPORTANT**: Data loading is performed using 5 document batches with a 10-second sleep between them. While this may not be the best practice, it was done for convenience and time considerations. Sorry for that.
 
 ## Caveats
 
 * This project manages only plain text data, but the database can handle other data types such as links, CSV files, Markdown, HTML, etc.
-* The resource upload endpoint can only upload one text at a time. Enhancing it to handle payloads with lists or providing a bulk load interface would be a valuable improvement.
-* The API and the SDK can handle knowledge boxes management, but this challenge creates a default one named ``nuclia-code-testing-kb``. Adding knowledge boxes management capabilities to this service would be a beneficial feature.
+* The resource upload endpoint can only upload one text at a time. Enhancing it to handle payloads with lists or providing a bulk load interface would be a useful feature.
+* The API and the SDK can handle knowledge boxes management, but this challenge creates a default one named ``nuclia-code-testing-kb``. Adding knowledge boxes management capabilities to this service would be an improvement.
 * The Nuclia SDK async method for listing resources [see docs](https://docs.nuclia.dev/docs/guides/nucliadb/python_nucliadb_sdk/#list_resources) always raises a validator error. Therefore, the sync version with a wrapper around asyncio is used to avoid blocking the event loop. The async version does not support pagination; it is unclear if this is a known issue or if an outdated version is being used.
 * There is a known [issue](https://github.com/celery/celery/issues/4113) with multiprocess in Torch. To address this, a one-process queue is used. If, for some reason, you need multiprocessing in your workers, you may require an alternative solution like [this](https://github.com/UKPLab/sentence-transformers/issues/1318).
 

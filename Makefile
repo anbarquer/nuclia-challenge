@@ -75,10 +75,10 @@ docker-build: ## Build Docker image for the API service
 docker-run: ## Run Docker image for the API service
 	@$(DOCKER) run -p 5000:5000 -t $(PROJECT_NAME)
 
-start: ## Run complete service stack from docker-compose
+start: ## Run the complete service stack from docker-compose
 	@$(DOCKER_COMPOSE) -f docker-compose/docker-compose.yml up --build -d
 
-stop: ## Stop complete local stack from docker-compose
+stop: ## Stop the complete local stack from docker-compose
 	@$(DOCKER_COMPOSE) -f docker-compose/docker-compose.yml down
 
 load-challenge-data: ## Load sample challenge data
