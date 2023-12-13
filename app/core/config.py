@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     ))
 
     # NucliaDB
-    NUCLIADB_BASE_URL: AnyHttpUrl = os.environ.get('NUCLIADB_BASE_URL', 'http://0.0.0.0:8080')
+    NUCLIADB_BASE_URL: AnyHttpUrl = os.environ.get('NUCLIADB_BASE_URL', 'http://nucliadb:8080')
     NUCLIADB_KB_DEFAULT_NAME: str = os.environ.get('NUCLIADB_KB_DEFAULT_NAME', 'nuclia-code-testing-kb')
     NUCLIADB_CHALLENGE_DATASET: str = os.environ.get('NUCLIADB_CHALLENGE_DATASET', 'ag_news')
     NUCLIADB_SENTENCE_TRANSFORMER_MODEL: str = os.environ.get(

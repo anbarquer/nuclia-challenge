@@ -194,7 +194,7 @@ Activate it and install the required dependencies:
 ```bash
 . env/bin/activate
 python3 -m pip install --upgrade pip poetry
-python3 -m poetry install
+python3 -m poetry install --no-root
 ```
 
 Then you can set up your local environment with some ``make`` recipes like this:
@@ -254,6 +254,7 @@ If everything goes as expected, you will see something like this:
 ```plaintext
 /nuclia-code-testing$ make load-challenge-data
 INFO:    cli:2023-12-11 21:40:42:load.py:42:Loading a 50 row sample from ag_news dataset...
+Vectorset is not created, we will create it for you
 INFO:    cli:2023-12-11 21:40:47:load.py:27:There are 5 items already sent into the processing queue. Please wait...
 INFO:    cli:2023-12-11 21:40:58:load.py:27:There are 10 items already sent into the processing queue. Please wait...
 INFO:    cli:2023-12-11 21:41:09:load.py:27:There are 15 items already sent into the processing queue. Please wait...
@@ -372,11 +373,12 @@ If you have a NUA_API_KEY and you want to use it rename ``.nua-key.example`` to 
 
 ## Challenge feedback
 
-* Provide a trial ``NUA_API_KEY`` for the challenge to be able to fully use all the Nuclia web app. I've created a trial account to see how this service works in production and to be able to check more features like the automatic NER or the resource management feature
-* The API/SDK docs are fine and have all the information you may need to complete the challenge, but I've missed some examples like the ones you can see in the demos or notebooks (See [acknowledgments](#acknowledgments) section)
-* Explain what indexing means. I've assumed that when you save/update a document using the SDK, it is automatically indexed
-* Maybe providing a project skeleton will ease the boilerplate and scaffolding work and ease the challenge development
-* Speaking of providing a project skeleton: feel free to use this if you like it
+* Provide a trial ``NUA_API_KEY`` for the challenge to be able to fully use all the Nuclia web app. I've created a trial account to see how this service works in production and to be able to check more features like the automatic NER or the resource management feature.
+* The API/SDK docs are fine and have all the information you may need to complete the challenge, but I've missed some examples like the ones you can see in the demos or notebooks (See [acknowledgments](#acknowledgments) section).
+* Explain what indexing means. I've assumed that when you save/update a document using the SDK, it is automatically indexed.
+* Document what properties from the payload you want to expose in the payload for the resources.
+* Maybe providing a project skeleton will ease the boilerplate and scaffolding work and ease the challenge development.
+* Speaking of providing a project skeleton: feel free to use this if you like it.
 
 ## CLI commands
 
@@ -407,6 +409,7 @@ python3 manage.py data load-challenge-data --size 250
 * The resource upload endpoint can only upload one text at a time. Enhancing it to handle payloads with lists or providing a bulk load interface would be a useful feature.
 * The API and the SDK can handle knowledge boxes management, but this challenge creates a default one named ``nuclia-code-testing-kb``. Adding knowledge boxes management capabilities to this service would be an improvement.
 * The Nuclia SDK async method for listing resources [see docs](https://docs.nuclia.dev/docs/guides/nucliadb/python_nucliadb_sdk/#list_resources) always raises a validator error. Therefore, the sync version with a wrapper around asyncio is used to avoid blocking the event loop. The async version does not support pagination; it is unclear if this is a known issue or if an outdated version is being used.
+* The returned payloads for the resources are exposed completely as they come from the SDK. Maybe is a good improvement to select what properties we may expose por every resource.
 * There is a known [issue](https://github.com/celery/celery/issues/4113) with multiprocess in Torch. To address this, a one-process queue is used. If, for some reason, you need multiprocessing in your workers, you may require an alternative solution like [this](https://github.com/UKPLab/sentence-transformers/issues/1318).
 
 ## Swagger UI
