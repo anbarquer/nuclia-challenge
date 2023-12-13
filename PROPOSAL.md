@@ -9,6 +9,7 @@ This app is intended to be deployed in a Kubernetes cluster, but in order to do 
   * Use different resources for the worker and the REST API with their own Kubernetes services and related objects.
   * Create rules at the load balancer level (or put them behind a proxy like Nginx) that forward the requests to the correct services. In this case, just use the worker service to index documents and the REST API one for the others.
   * If you have your worker/REST services separated, you can scale them using different approaches. I think scaling task-wise with KEDA for the workers and using plain resource autoscaler for the REST API is the best approach because every service will need different scaling solutions.
+  * Configure ``BACKEND_CORS_ORIGINS`` to only allow request with controlled origins
 * Deploy a dedicated flower monitor instance: Install a flower monitor in a separate deployment in your cluster and configure all your workers to use the same broker so that you can monitor all the tasks in one place.
 * Load tests: Use [Locust](https://locust.io/) to conduct some kind of load testing on your services to estimate the best values for the resources/limits configurations and what kind of resource (CPU/RAM/jobs) you want to monitor to fire up the HPA/ScaledObject for the REST/worker services.
 * Cache your Docker images in production with the `imagePullPolicy` property so that if you roll out your services, you avoid pulling the same image twice.
