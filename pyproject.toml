@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "nuclia-code-testing"
-version = "0.0.0"
+version = "1.0.0"
 description = "Nuclia code challenge"
 authors = ["Antonio Diego Barquero Cuadrado <anbarquer@gmail.com>"]
 readme = "README.md"

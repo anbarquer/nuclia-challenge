@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: nuclia-code-testing-api
-          image: "nuclia-code-testing:0.0.0"
+          image: "nuclia-code-testing:1.0.0"
           command: [ "uvicorn" ]
           args: [ "app.main:app", "--log-level", "info", "--port", "5000", "--host", "0.0.0.0", "--workers", "1" ]
           ports:
