@@ -203,7 +203,7 @@ Then you can set up your local environment with some ``make`` recipes like this:
 make test
 ```
 
-Or use the docker-compose file directly:
+Or this:
 
 ```bash
 make coverage
@@ -213,15 +213,24 @@ make coverage
 
 You can check the proposal answers in the [PROPOSAL](PROPOSAL.md) file and see the challenge description in [CHALLENGE](CHALLENGE.md).
 
+### Add NUA_API_KEY (optional)
+
+If you have a NUA_API_KEY and you want to use it rename ``.nua-key.example`` to ``.nua-key`` and uncomment the nucliadb ``env_file`` property in ``docker-compose/docker-compose.yml``
+
 ### Set up local environment
 
 Once you have installed all the prerequisites, to set up the challenge, you can do the following:
 
-* Deploy local stack: ``make start``
-* Load challenge data: ``make load-challenge-data``
-
+* Deploy local stack:
+```bash
+make start
+```
 **IMPORTANT**: There are a lot of heavyweight dependencies to be installed (e.g. `sentence_transformers`), so be patient if it's the first time getting this thing up and running.
 
+* Load challenge data:
+```bash
+make load-challenge-data
+```
 If everything goes as expected, you will see something like this:
 
 ```plaintext
@@ -248,45 +257,31 @@ Then you can see the API docs at ``http://0.0.0.0:5000/docs`` and test the endpo
 * Get all the resources for the first page:
 
 ```bash
-curl -X 'GET' \
+curl \
   'http://0.0.0.0:5000/api/v1/resource/?page=0' \
   -H 'accept: application/json'
 ```
 
-* Get all the resources for a page that does not have data:
+* Copy one ID from the response and save into a variable for later use: e.g: ``{"id":"e8ce920780834ccc924efea4f1a0be90","slug":"e8...``
+```bash
+export DOC_ID=<your resource id>
+```
+
+* Get all the resources for a page that does not have data and check if it is returning and empty list:
 
 ```bash
-curl -X 'GET' \
+curl \
   'http://0.0.0.0:5000/api/v1/resource/?page=1234' \
   -H 'accept: application/json'
 ```
 
-* Get the resource with id ``f7710729003d4ae1b7fa32ee80568cbb``:
+* Get the resource with id ``DOC_ID``:
 
 ```bash
-curl -X 'GET' \
-  'http://0.0.0.0:5000/api/v1/resource/f7710729003d4ae1b7fa32ee80568cbb/' \
+curl \
+  http://0.0.0.0:5000/api/v1/resource/$DOC_ID/ \
   -H 'accept: application/json'
 ```
-
-* Delete the resource with id ``f7710729003d4ae1b7fa32ee80568cbb``
-
-```bash
-curl -X 'DELETE' \
-  'http://0.0.0.0:5000/api/v1/resource/f7710729003d4ae1b7fa32ee80568cbb/' \
-  -H 'accept: */*'
-```
-
-* Get the resource with id ``f7710729003d4ae1b7fa32ee80568cbb`` again and check if is returning an empty object:
-
-```bash
-curl -X 'GET' \
-  'http://0.0.0.0:5000/api/v1/resource/f7710729003d4ae1b7fa32ee80568cbb/' \
-  -H 'accept: application/json'
-```
-
-**IMPORTANT**: Keep in mind that if your local setup does not have that ID, the tests won't be executed as expected. So, feel free to change the resource identifier to a value that you can ensure you have in your local setup.
-
 * Create a new resource:
 
 ```bash
@@ -301,12 +296,40 @@ curl -X 'POST' \
 
 * Access to ``http://0.0.0.0:5555``. In the tasks tab, you'll see something like this:
 
-|                  Name                  |                 UUID                 |  State  |            args             | kwargs | Result |       Received          |        Started          | Runtime   |      Worker         |
-|:--------------------------------------:|:------------------------------------:|:-------:|:---------------------------:|:------:|:------:|:-----------------------:|:-----------------------:|:---------:|:-------------------:|
-| app.task.resource.task_create_resource | 378d91c2-8794-4a53-9650-2a3344a655c6 | Success | ('This is a text example',) |  {}    |  None  | 2023-12-12 12:21:36.337 | 2023-12-12 12:21:36.337 |   0.76    | celery@6cf5047dea94 |
+|                  Name                  |                 UUID                 |  State  |            args             | kwargs | Result |        Received        |         Started         | Runtime   |      Worker         |
+|:--------------------------------------:|:------------------------------------:|:-------:|:---------------------------:|:------:|:------:|:----------------------:|:-----------------------:|:---------:|:-------------------:|
+| app.task.resource.task_create_resource | 378d91c2-8794-4a53-9650-2a3344a655c6 | Success | ('This is a text example',) |  {}    |  None  | 2023-12-12 21:21:36.337 | 2023-12-12 21:21:36.337 |   0.76    | celery@6cf5047dea94 |
 
 
-* Perform a text search:
+* Change the contents for the resource with id ``$DOC_ID``:
+
+```bash
+curl -X 'PATCH' \
+  http://0.0.0.0:5000/api/v1/resource/$DOC_ID/ \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "text": "Changed text example"
+}'
+```
+
+* Access to ``http://0.0.0.0:5555``. In the tasks tab you'll see something like this:
+
+
+|                  Name                  |                 UUID                 |  State  |                            args                             | kwargs | Result |        Received         |         Started         | Runtime   |      Worker         |
+|:--------------------------------------:|:------------------------------------:|:-------:|:-----------------------------------------------------------:|:------:|:------:|:-----------------------:|:-----------------------:|:---------:|:-------------------:|
+| app.task.resource.task_update_resource | 5474cbaf-5dfc-4d02-8474-6a08c8c94a2a | Success | ('520a205070b9433f9bf452c9528652f7', 'Changed text example' |  {}    |  None  | 2023-12-12 21:53:30.883 | 2023-12-12 21:53:30.884 |   0.46    | celery@6cf5047dea94 |
+| app.task.resource.task_create_resource | 378d91c2-8794-4a53-9650-2a3344a655c6 | Success |                 ('This is a text example',)                 |  {}    |  None  | 2023-12-12 21:21:36.337 | 2023-12-12 21:21:36.337 |   0.76    | celery@6cf5047dea94 |
+
+* Get the resource with id ``DOC_ID`` and see if the resource text has changed:
+
+```bash
+curl \
+  http://0.0.0.0:5000/api/v1/resource/$DOC_ID/ \
+  -H 'accept: application/json'
+```
+
+* Perform some text searchs:
 
 ```bash
 curl -X 'POST' \
@@ -314,35 +337,35 @@ curl -X 'POST' \
   -H 'accept: application/json' \
   -H 'Content-Type: application/json' \
   -d '{
-  "query": "Who was president of United States During WWII?"
+  "query": "What are the latest news regarding galaxy clusters?"
 }'
 ```
-
-**IMPORTANT**: Keep in mind that if there is no data loaded that has information about the US or the presidents, this endpoint may not return anything or the answers won't have anything to do with the search.
-
-* Change the contents for the resource with id ``520a205070b9433f9bf452c9528652f7``:
 
 ```bash
-curl -X 'PATCH' \
-  'http://0.0.0.0:5000/api/v1/resource/520a205070b9433f9bf452c9528652f7/' \
-  -H 'accept: */*' \
+curl -X 'POST' \
+  'http://0.0.0.0:5000/api/v1/search/' \
+  -H 'accept: application/json' \
   -H 'Content-Type: application/json' \
   -d '{
-  "text": "This is a text example"
+  "query": "Does Roger Federer defeated Lleyton Hewitt?"
 }'
 ```
 
-* Access to ``http://0.0.0.0:5555``. In the tasks tab you'll see something like this:
+* Delete the resource with id ``DOC_ID``
 
+```bash
+curl -X 'DELETE' \
+  http://0.0.0.0:5000/api/v1/resource/$DOC_ID/ \
+  -H 'accept: */*'
+```
 
-|                  Name                  |                 UUID                 |  State  |                  args                                | kwargs | Result |       Received          |        Started          | Runtime   |      Worker         |
-|:--------------------------------------:|:------------------------------------:|:-------:|:----------------------------------------------------:|:------:|:------:|:-----------------------:|:-----------------------:|:---------:|:-------------------:|
-| app.task.resource.task_update_resource | 5474cbaf-5dfc-4d02-8474-6a08c8c94a2a | Success | ('520a205070b9433f9bf452c9528652f7', 'This is a text |  {}    |  None  | 2023-12-12 12:53:30.883 | 2023-12-12 12:53:30.884 |   0.46    | celery@6cf5047dea94 |
-| app.task.resource.task_create_resource | 378d91c2-8794-4a53-9650-2a3344a655c6 | Success |             ('This is a text example',)              |  {}    |  None  | 2023-12-12 12:21:36.337 | 2023-12-12 12:21:36.337 |   0.76    | celery@6cf5047dea94 |
+* Get the resource with id ``DOC_ID`` again and check if it is returning an empty object:
 
-### Add NUA_API_KEY (optional)
-
-If you have a NUA_API_KEY and you want to use it rename ``.nua-key.example`` to ``.nua-key`` and uncomment the nucliadb ``env_file`` property in ``docker-compose/docker-compose.yml``
+```bash
+curl \
+  http://0.0.0.0:5000/api/v1/resource/$DOC_ID/ \
+  -H 'accept: application/json'
+```
 
 ## Challenge feedback
 
