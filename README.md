@@ -1,18 +1,20 @@
-# Nuclia code testing
+# Nuclia challenge solution
 
 ## Contents
 
-* [Prerequisites](#Prerequisites)
-* [Deployment](#Deployment)
-* [Local development](#Local-development)
-* [Challenge](#Challenge)
-* [CLI commands](#CLI-commands)
+* [Prerequisites](#prerequisites)
+* [Deployment](#deployment)
+* [Local development](#local-development)
+* [Challenge setup](#challenge-setup)
+* [Challenge feedback](#acknowledgments)
+* [CLI commands](#cli-commands)
 * [Caveats](#caveats)
-* [Swagger UI](#Swagger-UI)
-* [Code style](#Code-style)
-* [License](#License)
-* [Versioning](#Versioning)
-* [Acknowledgments](#Acknowledgments)
+* [Swagger UI](#swagger-ui)
+* [Code style](#code-style)
+* [License](#license)
+* [Versioning](#versioning)
+* [Acknowledgments](#acknowledgments)
+
 
 ## Prerequisites
 
@@ -234,7 +236,7 @@ Or if it's your first time running this project the output will be like this
 
 **IMPORTANT**: There are a lot of heavyweight dependencies to be installed (e.g: ``sentence_transformers``) so be patient if it's the first time getting this thing up and running.
 
-## Challenge
+## Challenge setup
 
 You can check the proposal answers in the [PROPOSAL](PROPOSAL.md) file and see the challenge description in [CHALLENGE](CHALLENGE.md)
 
@@ -263,7 +265,7 @@ INFO:    cli:2023-12-11 21:42:28:load.py:57:Knowledge box created and loaded wit
 INFO:    cli:2023-12-11 21:42:28:__init__.py:23:DONE. Elapsed: 0:01:45.228829
 ```
 
-Then you can access the API docs in ``http://0.0.0.0:5000/docs`` and test the endpoints. For the updating or creating new documents in the knowledge box a celery worker is being used, but there is a flower monitor to see what is happening so that you can see the monitor in ``http://0.0.0.0:5555``
+Then you can see the API docs in ``http://0.0.0.0:5000/docs`` and test the endpoints. For the update/creation of new documents in the knowledge box a celery worker is being used, but there is a flower monitor to see what is happening in ``http://0.0.0.0:5555``
 
 ### E2E tests
 
@@ -360,12 +362,19 @@ Then you can access the API docs in ``http://0.0.0.0:5000/docs`` and test the en
 | app.task.resource.task_update_resource | 5474cbaf-5dfc-4d02-8474-6a08c8c94a2a | Success | ('520a205070b9433f9bf452c9528652f7', 'This is a text |  {}    |  None  | 2023-12-12 12:53:30.883 | 2023-12-12 12:53:30.884 |   0.46    | celery@6cf5047dea94 |
 | app.task.resource.task_create_resource | 378d91c2-8794-4a53-9650-2a3344a655c6 | Success |             ('This is a text example',)              |  {}    |  None  | 2023-12-12 12:21:36.337 | 2023-12-12 12:21:36.337 |   0.76    | celery@6cf5047dea94 |
 
+## Challenge feedback
+
+* Provide a trial ``NUA_API_KEY`` for the challenge to be able to fully use all the Nuclia web app. I've created a trial account to see how this service works in production and to be able te check more features like the automatic NER or the resource management feature
+* The API/SDK docs are fine and have all the information you may need to complete the challenge but, I've missed some examples like the ones you can see in the demos or notebooks (See [acknowledgments](#acknowledgments) section)
+* Explain what indexing means. I've assumed that when you save/update a document using the SDK it is automatically indexed
+* Maybe providing a project skeleton will ease the boilerplate and scaffolding work and ease the challenge development
+* Speaking of providing a project skeleton: feel free to use this if you like it
 
 ## CLI commands
 
 ### Add a new command
 
-- Create a new file with the command name using underscores in ``app/core/commands` folder.
+- Create a new file with the command name using underscores in ``app/core/commands`` folder.
 - Write a ``Typer``command using ``@app.command()``, ``@measure`` and ``@run_async`` (this last one is only needed if your command uses async calls)
 - Import the command group in ``manage.py``. e.g: ``from app.core.commands.users import app as user_commands``
 - Add the new command in ``manage.py`` in a new line with ``app.add_typer(user_commands, name='users')
@@ -383,13 +392,15 @@ This command uses the ``datasets`` library to download and load one sample from 
     python3 manage.py data load-challenge-data --size 250
 ```
 
-**IMPORTANT**: The data load is being done using 5 document batches with a 10 sec sleep between them. I know, this probably is not the best thing to do this kind of thing but for the sake of convenience and time this command loads the data like this and I didn't find any other way to do so.
+**IMPORTANT**: The data load is being done using 5 document batches with a 10 sec sleep between them. I know, this probably is not the best practice for this kind of thing but for the sake of convenience and time I did it like this. Sorry
 
 ## Caveats
 
 * This project only manages plain text data but the database can handle other data types like links, csv files, markdown, html...
 * The resource upload endpoint only can upload one text at a time. Handling payloads with lists or providing a bulk load interface can be a good improvement
 * The API and the SDK can handle knowledge boxes management but this challenges creates a default one named ``nuclia-code-testing-kb``. Adding knowledge boxes management capabilities to this service can be a good feature
+* The Nuclia SDK async method for listing resources [see docs](https://docs.nuclia.dev/docs/guides/nucliadb/python_nucliadb_sdk/#list_resources) always raises a validatior error so that I've used the sync version with a wrapper around ayncio so that does not block the event loop. The async version does not have pagination neither, I don't know if this is a known issue, or I'm using an outdated version
+* There is a know [issue](https://github.com/celery/celery/issues/4113) with multiprocess in torch. It I've used a one process queue to solve that but if, for some reason, you need multiprocessing in your workers you'll need another solution like [this](https://github.com/UKPLab/sentence-transformers/issues/1318)
 
 ## Swagger UI
 
@@ -404,7 +415,7 @@ with [SwaggerUI](https://swagger.io/tools/swagger-ui/):
 * This project uses PEP8 coding style - [PEP8](https://www.python.org/dev/peps/pep-0008/)
 * For the sake of convenience there is an exception with the line length. It was extended to 120 characters.
   If you think this does not apply to your code style standards then edit the ``setup.cfg``file in the main project
-  folder and remove the "max-line-length" line.
+  folder and remove the ``max-line-length`` line.
 
 ## License
 
