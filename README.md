@@ -6,7 +6,7 @@
 * [Deployment](#deployment)
 * [Local development](#local-development)
 * [Challenge setup](#challenge-setup)
-* [Challenge feedback](#acknowledgments)
+* [Challenge feedback](#challenge-feedback)
 * [CLI commands](#cli-commands)
 * [Caveats](#caveats)
 * [Swagger UI](#swagger-ui)
@@ -387,7 +387,7 @@ curl \
 
 ## Challenge feedback
 
-* Provide a trial ``NUA_API_KEY`` for the challenge to be able to fully use all the Nuclia web app. I've created a trial account to see how this service works in production and to be able to check more features like the automatic NER or the resource management feature.
+* Provide a trial ``NUA_API_KEY`` for the challenge to be able to fully use all the features from Nuclia. I've created a trial account to see how this service works in production and to be able to check more features like the automatic NER or the resource management feature.
 * The API/SDK docs are fine and have all the information you may need to complete the challenge, but I've missed some examples like the ones you can see in the demos or notebooks (See [acknowledgments](#acknowledgments) section).
 * Explain what indexing means. I've assumed that when you save/update a document using the SDK, it is automatically indexed.
 * Document what properties from the payload you want to expose in the payload for the resources.
@@ -419,7 +419,7 @@ python3 manage.py data load-challenge-data --size 250
 
 ## Caveats
 
-* This project manages only plain text data, but the database can handle other data types such as links, CSV files, Markdown, HTML, etc.
+* This project manages only plain text data, but the database can handle other text data formats such as links, CSV files, Markdown, HTML, etc.
 * The resource upload endpoint can only upload one text at a time. Enhancing it to handle payloads with lists or providing a bulk load interface would be a useful feature.
 * The API and the SDK can handle knowledge boxes management, but this challenge creates a default one named ``nuclia-code-testing-kb``. Adding knowledge boxes management capabilities to this service would be an improvement.
 * The Nuclia SDK async method for listing resources [see docs](https://docs.nuclia.dev/docs/guides/nucliadb/python_nucliadb_sdk/#list_resources) always raises a validator error. Therefore, the sync version with a wrapper around asyncio is used to avoid blocking the event loop. The async version does not support pagination; it is unclear if this is a known issue or if an outdated version is being used.
