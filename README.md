@@ -239,7 +239,7 @@ make load-challenge-data
 If everything goes as expected, you will see something like this:
 
 ```plaintext
-/nuclia-code-challenge$ make load-challenge-data
+/nuclia-challenge$ make load-challenge-data
 INFO:    cli:2023-12-11 21:40:42:load.py:42:Loading a 50 row sample from ag_news dataset...
 Vectorset is not created, we will create it for you
 INFO:    cli:2023-12-11 21:40:47:load.py:27:There are 5 items already sent into the processing queue. Please wait...
