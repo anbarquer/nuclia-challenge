@@ -60,8 +60,7 @@ services:
 
   nucliadb:
     image: "nuclia/nucliadb:latest"
-    # uncomment this if you're using a NUA_API_KEY
-    # env_file: ../.nua-key
+    env_file: ../.nua-key
     volumes:
       - nucliadb-standalone:/data
     ports:

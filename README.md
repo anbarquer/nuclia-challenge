@@ -213,21 +213,24 @@ make coverage
 
 You can check the proposal answers in the [PROPOSAL](PROPOSAL.md) file and see the challenge description in [CHALLENGE](CHALLENGE.md).
 
-### Add NUA_API_KEY (optional)
+### Add NUA_API_KEY
 
-If you have a NUA_API_KEY and you want to use it rename ``.nua-key.example`` to ``.nua-key`` and uncomment the nucliadb ``env_file`` property in ``docker-compose/docker-compose.yml``
+Rename ``.nua-key.example`` to ``.nua-key`` and paste your key.
 
 ### Set up local environment
 
 Once you have installed all the prerequisites, to set up the challenge, you can do the following:
 
 * Deploy local stack:
+
 ```bash
 make start
 ```
+
 **IMPORTANT**: There are a lot of heavyweight dependencies to be installed (e.g. `sentence_transformers`), so be patient if it's the first time getting this thing up and running.
 
 * Load challenge data:
+
 ```bash
 make load-challenge-data
 ```
@@ -262,7 +265,14 @@ curl \
   -H 'accept: application/json'
 ```
 
-* Copy one ID from the response and save into a variable for later use: e.g: ``{"id":"e8ce920780834ccc924efea4f1a0be90","slug":"e8...``
+* Copy one ID from the response and save into a variable for later use: e.g: ``{"id":"e8ce920780834ccc924efea4f1a0be90","slug":"e8...`` You can use ``jq``. for example:
+
+```bash
+curl \
+  'http://0.0.0.0:5000/api/v1/resource/?page=0' \
+  -H 'accept: application/json' | jq -r '.[0].id'
+```
+
 ```bash
 export DOC_ID=<your resource id>
 ```
@@ -329,7 +339,15 @@ curl \
   -H 'accept: application/json'
 ```
 
-* Perform some text searchs:
+* You can use ``jq`` for this test too:
+
+```bash
+curl \
+  http://0.0.0.0:5000/api/v1/resource/$DOC_ID/ \
+  -H 'accept: application/json' | jq -r '.data.texts.text.value.body'
+```
+
+* Perform some text searches:
 
 ```bash
 curl -X 'POST' \
