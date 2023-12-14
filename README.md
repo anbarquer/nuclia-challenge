@@ -269,7 +269,7 @@ curl \
 
 * Copy one ID from the response and save into a variable for later use: e.g: ``{"id":"e8ce920780834ccc924efea4f1a0be90","slug":"e8...``
 
-* You can use ``jq``. for example:
+* For convenience, you can use ``jq`` (more info [here](https://jqlang.github.io/jq/)):
 
 ```bash
 curl \
@@ -427,7 +427,7 @@ python3 manage.py data load-challenge-data --size 250
 * The resource upload endpoint can only upload one text at a time. Enhancing it to handle payloads with lists or providing a bulk load interface would be a useful feature.
 * The API and the SDK can handle knowledge boxes management, but this challenge creates a default one named ``nuclia-code-testing-kb``. Adding knowledge boxes management capabilities to this service would be an improvement.
 * The Nuclia SDK async method for listing resources [see docs](https://docs.nuclia.dev/docs/guides/nucliadb/python_nucliadb_sdk/#list_resources) always raises a validator error. Therefore, the sync version with a wrapper around asyncio is used to avoid blocking the event loop. The async version does not support pagination; it is unclear if this is a known issue or if an outdated version is being used.
-* The returned payloads for the resources are exposed completely as they come from the SDK. Maybe is a good improvement to select what properties we may expose por every resource.
+* The returned payloads for the resources are exposed completely as they come from the SDK. Maybe is a good improvement to select what properties we may expose for every resource.
 * There is a known [issue](https://github.com/celery/celery/issues/4113) with multiprocess in Torch. To address this, a one-process queue is used. If, for some reason, you need multiprocessing in your workers, you may require an alternative solution like [this](https://github.com/UKPLab/sentence-transformers/issues/1318).
 
 ## Swagger UI
@@ -448,7 +448,7 @@ This project is licensed under the MIT license - see the [LICENSE](LICENSE) file
 
 ## Versioning
 
-We use [SemVer](http://semver.org/) for versioning. The project is configured with [bump2version](https://pypi.org/project/bump2version/) so that you can version this project using the provided guide.
+We use [SemVer](http://semver.org/) for versioning. The project is configured with [bump2version](https://pypi.org/project/bump2version/). When you bump a version for this project the tool changes the versioning for the ``pyproject.toml`` files and the Kubernetes for the prod environment. Also it's configured to push a new commit and tag with the version. Check the config in ``.bumpversion.cfg`` file.
 
 ## Acknowledgments
 
