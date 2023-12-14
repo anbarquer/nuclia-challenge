@@ -265,7 +265,9 @@ curl \
   -H 'accept: application/json'
 ```
 
-* Copy one ID from the response and save into a variable for later use: e.g: ``{"id":"e8ce920780834ccc924efea4f1a0be90","slug":"e8...`` You can use ``jq``. for example:
+* Copy one ID from the response and save into a variable for later use: e.g: ``{"id":"e8ce920780834ccc924efea4f1a0be90","slug":"e8...``
+
+* You can use ``jq``. for example:
 
 ```bash
 curl \
