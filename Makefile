@@ -64,9 +64,11 @@ test:  ## Run tests with pytest
 	@$(PYTHON) -m poetry run coverage run --source app -m pytest tests
 
 requirements:  ## Install requirements (main only)
+	@$(PYTHON) -m pip install --upgrade pip bump2version poetry
 	@$(PYTHON) -m poetry install --no-root --only main
 
 requirements-dev:  ## Install all requirements
+	@$(PYTHON) -m pip install --upgrade pip bump2version poetry
 	@$(PYTHON) -m poetry install --no-root
 
 docker-build: ## Build Docker image for the API service
