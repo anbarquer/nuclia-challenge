@@ -9,7 +9,7 @@ from app.api.v1.router import v1_router
 from app.core.config import settings
 
 app = FastAPI(
-    version='1.0.2',
+    version='1.0.3',
     title=settings.PROJECT_NAME,
     openapi_url=f'{settings.OPENAPI_URL}'
 )
