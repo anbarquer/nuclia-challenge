@@ -9,7 +9,7 @@ from pydantic import BaseSettings, AnyHttpUrl, validator, BaseModel
 
 class Settings(BaseSettings):
     # Base
-    PROJECT_NAME: str = os.environ.get('PROJECT_NAME', 'nuclia-code-testing')
+    PROJECT_NAME: str = os.environ.get('PROJECT_NAME', 'nuclia-code-challenge')
     API_PREFIX: str = os.environ.get('API_PREFIX', '/api/v1')
     API_PORT: int = int(os.environ.get('API_PORT', '5000'))
     OPENAPI_URL: str = os.environ.get('OPENAPI_URL', '/openapi.json')
