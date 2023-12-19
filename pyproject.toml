@@ -1,5 +1,5 @@
 [tool.poetry]
-name = "nuclia-code-testing"
+name = "nuclia-code-challenge"
 version = "1.0.4"
 description = "Nuclia code challenge"
 authors = ["Antonio Diego Barquero Cuadrado <anbarquer@gmail.com>"]
