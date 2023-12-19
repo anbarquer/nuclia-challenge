@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: nuclia-code-testing
-          image: "nuclia-code-testing:1.0.3"
+          image: "nuclia-code-testing:1.0.4"
           command: [ "celery" ]
           args: [ "-A", "app.core.extension:queue", "worker", "--loglevel", "INFO", "--pool", "solo"]
           imagePullPolicy: IfNotPresent

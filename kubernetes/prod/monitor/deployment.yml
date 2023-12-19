@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: nuclia-code-testing-monitor
-          image: "nuclia-code-testing:1.0.3"
+          image: "nuclia-code-testing:1.0.4"
           command: ["celery"]
           args: ["-A", "app.core.extension:queue", "flower",  "--address=0.0.0.0"]
           imagePullPolicy: IfNotPresent
